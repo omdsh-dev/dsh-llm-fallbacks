@@ -207,7 +207,8 @@ function scriptedApi(options: {
     api: {
       settings: { describe },
       llm: { listConfigurableProviders: providers },
-      session: { modelCatalog: models, follow: history },
+      models: { catalog: models },
+      session: { follow: history },
     } as unknown as FallbacksRemote,
     rpc: { call } as unknown as ClientConnectionRpc,
     call, get, set, reset, describe, providers, models,

@@ -111,12 +111,12 @@ export { FallbacksSettingsController, FALLBACKS_SETTINGS_NS } from './fallbacks-
  *
  * The host's dotted-namespace contract: each client Remote namespace is a
  * child-fiber service named `remote.<ns>` (upstream `remoteServiceKey`), and
- * the traceable proxy forwards `ctx.remote.llm` / `.settings` / `.session`
+ * the traceable proxy forwards `ctx.remote.llm` / `.settings` / `.models`
  * to those context properties — consumers MUST declare the dotted names
  * here or the fiber walk throws `cannot get property "remote.llm" without
  * inject`. `remote` stays for the `$on` invalidation face.
  */
-export const inject = ['slots', 'locale', 'connection', 'remote', 'uiConversation', 'remote.llm', 'remote.settings', 'remote.session']
+export const inject = ['slots', 'locale', 'connection', 'remote', 'uiConversation', 'remote.llm', 'remote.settings', 'remote.models']
 
 /**
  * The session the client is LOOKING at, derived from the sessions-list
@@ -168,7 +168,7 @@ export function apply(ctx: ClientContext): void {
   // The generated namespace merge ships with the host build, so the boundary
   // casts once to the store's structural face — the session-controller
   // client's `ctx.remote as unknown as SessionRemotes` pattern. The dotted
-  // namespace services `remote.llm` / `remote.settings` / `remote.session`
+  // namespace services `remote.llm` / `remote.settings` / `remote.models`
   // are declared in `inject` (the dotted-namespace contract): the traceable
   // proxy forwards `ctx.remote.<ns>` to the child-fiber service
   // `remote.<ns>`, which the fiber walk only resolves when the dotted name

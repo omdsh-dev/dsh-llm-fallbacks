@@ -27,13 +27,15 @@
 
 // Host re-home: the connection client entry dropped the apiproxy-era view
 // types; they now live with their owner packages, re-exported through the
-// remotes assembly barrel (`ModelProviderGroup`/`SessionFollow*` →
-// api-session-controller types, `SettingsNamespaceView`/`SettingsDescribeValue`
-// → dsh-settings types, `LlmConfigurableProvider` → dsh-llm types).
+// remotes assembly barrel (`SessionFollow*` → api-session-controller types,
+// `SettingsNamespaceView`/`SettingsDescribeValue` → dsh-settings types,
+// `LlmConfigurableProvider` → dsh-llm types; the model catalog types →
+// api-settings-controller `./types`).
 import type {
-  LlmConfigurableProvider, ModelCatalog, ModelProviderGroup, SessionId,
+  LlmConfigurableProvider, SessionId,
   SettingsDescribeValue, SettingsNamespaceView,
 } from '@deepseek-ai/dsh-api-remotes/client'
+import type { ModelCatalog, ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type { ClientConnectionRpc } from '@deepseek-ai/dsh-client-connection/client'
 import {
   createSnapshotStore, type SnapshotStore,
@@ -110,7 +112,7 @@ export interface FallbacksSettingsState {
    * providers never appear as options.
    */
   configuredProviders: LlmConfigurableProvider[]
-  /** Model catalog groups (`session/modelCatalog`). */
+  /** Model catalog groups (`models/catalog`). */
   groups: readonly ModelProviderGroup[]
   /** Bumped on every accepted catalog read; drives row re-classification. */
   catalogEpoch: number
@@ -631,12 +633,12 @@ export interface FallbacksLlmRemote {
 }
 
 /**
- * The session Remote namespace face the fallbacks store reads
- * (`ctx.remote.session`; api-session-controller `@Remote` methods).
+ * The models Remote namespace face the fallbacks store reads
+ * (`ctx.remote.models`; api-settings-controller `@Remote` methods).
  */
-export interface FallbacksSessionRemote {
+export interface FallbacksModelsRemote {
   /** Host-generation model catalog: provider groups plus per-provider failures. */
-  modelCatalog(): Promise<RemoteResult<ModelCatalog>>
+  catalog(): Promise<RemoteResult<ModelCatalog>>
 }
 
 /**
@@ -649,7 +651,7 @@ export interface FallbacksSessionRemote {
 export interface FallbacksRemote {
   readonly settings: FallbacksSettingsRemote
   readonly llm: FallbacksLlmRemote
-  readonly session: FallbacksSessionRemote
+  readonly models: FallbacksModelsRemote
 }
 
 /** Controller joining Settings reads, writes, and pushed invalidations. */
@@ -687,7 +689,7 @@ export class FallbacksSettingsController {
   /**
    * @param api - the Remote namespace faces the store reads (settings
    *   describe `writable` + namespace directory, llm provider directory,
-   *   session model catalog) — `ctx.remote` cast once at
+   *   models catalog) — `ctx.remote` cast once at
    *   the mount boundary.
    * @param rpc - the connection's generic RPC caller for the host gateway
    *   channel (`/api`), injected from the connection handle.
@@ -781,7 +783,7 @@ export class FallbacksSettingsController {
 
   /**
    * Refresh the provider/model catalog (`llm/listConfigurableProviders` +
-   * `session/modelCatalog`), an
+   * `models/catalog`), an
    * independent read path with its own generation guard so it can run
    * parallel to {@link load} without clobbering it (spec §2.5 D-4).
    * Per-provider lookup failures ride `catalogError` as a diagnostic without
@@ -798,7 +800,7 @@ export class FallbacksSettingsController {
     try {
       const [providersResponse, catalogResponse] = await Promise.all([
         this.api.llm.listConfigurableProviders(),
-        this.api.session.modelCatalog(),
+        this.api.models.catalog(),
       ])
       if (generation !== this.catalogGeneration) return
       if (!providersResponse.ok) throw providersResponse.error
