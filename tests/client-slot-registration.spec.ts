@@ -28,7 +28,7 @@ let ctx: Context
 let spies: {
   describe: ReturnType<typeof vi.fn>
   listConfigurableProviders: ReturnType<typeof vi.fn>
-  modelCatalog: ReturnType<typeof vi.fn>
+  catalog: ReturnType<typeof vi.fn>
   rpcCall: ReturnType<typeof vi.fn>
 }
 
@@ -62,7 +62,7 @@ beforeEach(() => {
   spies = {
     describe: vi.fn(async () => ({ ok: true as const, value: { writable: false, namespaces: [] } })),
     listConfigurableProviders: vi.fn(async () => ({ ok: true as const, value: [] })),
-    modelCatalog: vi.fn(async () => ({ ok: true as const, value: { groups: [], failures: [] } })),
+    catalog: vi.fn(async () => ({ ok: true as const, value: { groups: [], failures: [] } })),
     rpcCall: vi.fn(async () => ({ ok: true as const, value: { config: undefined } })),
   }
   ctx.provide('connection', {
@@ -79,14 +79,14 @@ beforeEach(() => {
   // namespaces) so the declared injects resolve like production.
   ctx.provide('remote.llm', { listConfigurableProviders: spies.listConfigurableProviders })
   ctx.provide('remote.settings', { describe: spies.describe })
-  ctx.provide('remote.session', { modelCatalog: spies.modelCatalog })
+  ctx.provide('remote.models', { catalog: spies.catalog })
   // The assembly face forwards namespace reads to the dotted child services,
   // mirroring the traceable proxy (`ctx.remote.settings` → `ctx['remote.settings']`).
   ctx.provide('remote', {
     $on: () => () => {},
     get settings() { return ctx.get('remote.settings') as unknown },
     get llm() { return ctx.get('remote.llm') as unknown },
-    get session() { return ctx.get('remote.session') as unknown },
+    get models() { return ctx.get('remote.models') as unknown },
   })
 })
 
@@ -102,7 +102,7 @@ describe('client slot registration', () => {
     // `cannot get property "remote.llm" without inject` at card load.
     expect(inject).toEqual([
       'slots', 'locale', 'connection', 'remote', 'uiConversation',
-      'remote.llm', 'remote.settings', 'remote.session',
+      'remote.llm', 'remote.settings', 'remote.models',
     ])
   })
 
@@ -127,7 +127,7 @@ describe('client slot registration', () => {
 
     // Once per read, at apply: a retry loop would double these.
     expect(spies.describe).toHaveBeenCalledTimes(1)
-    expect(spies.modelCatalog).toHaveBeenCalledTimes(1)
+    expect(spies.catalog).toHaveBeenCalledTimes(1)
 
     // The product face of the warm-up: the badge's store is ready without any
     // card ever mounting (a macrotask drains the two in-flight reads).

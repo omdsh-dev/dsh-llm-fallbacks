@@ -56,14 +56,18 @@ function messageEvent(seq: number, message: UserMessage): SessionEvent {
  */
 function fakeSession(events: readonly SessionEvent[], inheritedEventCount = 0): Session {
   const log = [...events]
-  return {
-    header: { origin: 'subagent' },
+  const view = {
+    header: { origin: 'subagent' as const },
     inheritedEventCount,
     get seq() {
       return log.length
     },
     snapshotEvents: (from = 0, to = log.length) => log.slice(from as number, to as number),
     eventAt: (seq: number) => log[seq],
+  }
+  return {
+    ...view,
+    readonlyView: () => view,
   } as unknown as Session
 }
 

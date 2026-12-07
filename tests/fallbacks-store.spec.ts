@@ -91,7 +91,7 @@ function makeRpc(config?: FallbacksConfig | null) {
   }
 }
 
-/** The settings + llm + session Remote-namespace faces the store reads, as spies (0.1.2 `ctx.remote` face). */
+/** The settings + llm + models Remote-namespace faces the store reads, as spies (0.1.2 `ctx.remote` face). */
 function makeApi() {
   return {
     settings: {
@@ -99,7 +99,9 @@ function makeApi() {
     },
     llm: {
       listConfigurableProviders: vi.fn(),
-      modelCatalog: vi.fn(),
+    },
+    models: {
+      catalog: vi.fn(),
     },
   }
 }
@@ -107,7 +109,7 @@ function makeApi() {
 /**
  * A `remote` service double for the client apply wiring: provides the rc.1
  * dotted namespace services (`remote.settings` / `remote.llm` /
- * `remote.session` — upstream `remoteServiceKey`) so the declared injects
+ * `remote.models` — upstream `remoteServiceKey`) so the declared injects
  * resolve through the same fiber walk production uses, and provides the
  * assembly face (`remote`) whose namespace getters forward to the dotted
  * services (mirror of the traceable proxy: `ctx.remote.llm` →
@@ -120,7 +122,7 @@ function makeApi() {
  * the Set plus the single-listener emit guard make any double subscription
  * fail loudly.
  */
-function makeRemote(ctx: Context, namespaces: { settings?: unknown; llm?: unknown; session?: unknown } = {}) {
+function makeRemote(ctx: Context, namespaces: { settings?: unknown; llm?: unknown; models?: unknown } = {}) {
   // rc.1 dotted-namespace contract: each client Remote namespace is a
   // child-fiber service named `remote.<ns>`; provide them as separate
   // dotted services so the fiber walk resolves them exactly like production.
@@ -146,7 +148,7 @@ function makeRemote(ctx: Context, namespaces: { settings?: unknown; llm?: unknow
     $on,
     get settings() { return ctx.get('remote.settings') },
     get llm() { return ctx.get('remote.llm') },
-    get session() { return ctx.get('remote.session') },
+    get models() { return ctx.get('remote.models') },
   }
   ctx.provide('remote', remote)
   return {
@@ -372,7 +374,7 @@ describe('FallbacksSettingsController (v2 lifecycle)', () => {
     const api = makeApi()
     api.settings.describe.mockResolvedValue(ok({ writable: options.writable ?? true, namespaces: [] }))
     api.llm.listConfigurableProviders.mockResolvedValue(ok(configuredFixture().providers))
-    api.llm.modelCatalog.mockResolvedValue(ok({ groups: catalogFixture().groups }))
+    api.models.catalog.mockResolvedValue(ok({ groups: catalogFixture().groups }))
     const controller = new FallbacksSettingsController(api as never, rpc.rpc)
     ctx.effect(() => () => controller.dispose(), 'test: controller dispose')
     return { rpc, api, controller }

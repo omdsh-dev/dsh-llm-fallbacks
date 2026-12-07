@@ -270,9 +270,20 @@ describe('role persona — the agent/created listener', () => {
   })
 })
 
+/**
+ * dsh-system-prompt activates only with `sessionProjections` injected
+ * (0.2.3-alpha.x); this stub satisfies the registration its init awaits.
+ */
+function provideSessionProjections(target: Context): void {
+  target.provide('sessionProjections', {
+    register: async () => ({ stateOf: () => undefined, dispose: async () => {} }),
+  })
+}
+
 describe('role persona — real cordis + real dsh-system-prompt', () => {
   /** Mount the real registry on `ctx`, resolve the child scope, and return both. */
   async function realChild(id: string, role: string): Promise<{ agent: Agent; scopeKey: object }> {
+    provideSessionProjections(ctx)
     await ctx.plugin(SystemPrompt, { personaPrefix: DEPLOYMENT_PERSONA })
     const scopeKey = {}
     const agent = { id, ctx: createScope(ctx, scopeKey).ctx } as unknown as Agent
@@ -317,15 +328,15 @@ describe('role persona — real cordis + real dsh-system-prompt', () => {
     expect(renderPrompt(assembly)).not.toContain(DEPLOYMENT_PERSONA)
   })
 
-  it('treats the registry’s exact scoped duplicate as already delivered (real registry)', async () => {
+  it('shadows a descriptor section on the child scope (same-name scoped override, real registry)', async () => {
     ctx = new Context()
     const { agent, scopeKey } = await realChild('child-descriptor', 'coder')
     // The persisted descriptor channel already put this section on the child's OWN
     // scope (a resumed continuable child): register it the way that channel does —
     // through an injected fiber on the child ctx — BEFORE the listener sees the
-    // child. The registry's exact scoped duplicate is then the ONLY available
-    // signal that the persona IS delivered, so the listener must skip — one
-    // attribution-free debug line, no verdict — instead of reporting it missing.
+    // child. dsh 0.2.3-alpha.4 replaced the same-name throw with scoped override,
+    // so the listener's later registration wins inside that scope; the descriptor
+    // is superseded, never reported missing.
     await agent.ctx.inject(['systemPrompt'], (scope) => {
       scope.systemPrompt.section({ name: PERSONA_PREFIX_SECTION, order: 0, text: 'Descriptor persona' })
     })
@@ -336,16 +347,18 @@ describe('role persona — real cordis + real dsh-system-prompt', () => {
     await ctx.serial('agent/created', { agent, source: 'startup' })
 
     expect(records.get('child-descriptor')?.personaNotApplied).toBeUndefined()
-    // Exactly ONE section of that name, and it is the descriptor's: the skip is a
-    // decision, not a double registration.
+    // Exactly ONE section of that name, and the listener's registration is the
+    // latest live one in the scope.
     const assembly = await ctx.systemPrompt.assemble({ scope: scopeKey })
     expect(assembly.sections.filter((section) => section.name === PERSONA_PREFIX_SECTION).map((section) => section.text))
-      .toEqual(['Descriptor persona'])
-    expect(renderPrompt(assembly)).not.toContain('Coder persona')
+      .toEqual(['Coder persona'])
+    expect(renderPrompt(assembly)).toContain('Coder persona')
+    expect(renderPrompt(assembly)).not.toContain('Descriptor persona')
   })
 
   it('a GENUINE registration failure still reports the persona as not applied', async () => {
     ctx = new Context()
+    provideSessionProjections(ctx)
     await ctx.plugin(SystemPrompt, { personaPrefix: DEPLOYMENT_PERSONA })
     const scopeKey = {}
     // The REAL registry seen from the child scope, except that the persona
@@ -505,6 +518,7 @@ describe('role persona — real cordis + real dsh-system-prompt', () => {
    */
   it('delivers the dispatched role persona through the real apply() composition, live across a settings edit', async () => {
     ctx = new Context()
+    provideSessionProjections(ctx)
     ctx.plugin(MemorySettings)
     await ctx.plugin(SystemPrompt, { personaPrefix: DEPLOYMENT_PERSONA })
     // The children this composition creates, in dispatch order. The fake

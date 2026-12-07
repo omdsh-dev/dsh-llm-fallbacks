@@ -30,7 +30,7 @@
 import type { CommandDefinition, CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
 import type { FallbacksRole } from './config.ts'
 
-type Origin = 'root' | 'subagent'
+type Origin = 'root' | 'subagent' | 'side'
 import type { FallbackSwitchReason, FallbacksSwitchEventData } from './events.ts'
 import type { SeedRevertFailReason } from './seeds.ts'
 import { PRESETS, type PresetId, type SlotRowConfig } from './time-slots.ts'

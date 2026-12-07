@@ -518,7 +518,7 @@ describe('SubagentRoleBadge — shared store load repaints the pill', () => {
     const api = {
       settings: { describe: async () => ({ ok: true, value: { writable: true, namespaces: [] } }) },
       llm: { listConfigurableProviders: async () => ({ ok: true, value: [] }) },
-      session: { modelCatalog: async () => ({ ok: true, value: { groups, failures: [] } }) },
+      models: { catalog: async () => ({ ok: true, value: { groups, failures: [] } }) },
     }
     const rpc = {
       call: async () => {
