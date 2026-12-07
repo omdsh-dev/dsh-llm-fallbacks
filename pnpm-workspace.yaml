@@ -18,6 +18,9 @@ allowBuilds:
 overrides:
   katex: 0.18.2
   vite: 8.2.4
+  # GHSA-37g9-w4hg-h9qr / CVE-2026-140009: dsh-api-gateway's ws 8.21.3 is
+  # below the patched 8.23.0; force the patched release.
+  ws: 8.23.0
 
 # Upstream packaging fix: the published dsh-client-ui-primitives manifest does
 # not declare @deepseek-ai/dsh-util-code-language, while its built lib/index.js
