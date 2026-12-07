@@ -37,8 +37,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
 import type {
-  LlmConfigurableProvider, ModelProviderGroup,
+  LlmConfigurableProvider,
 } from '@deepseek-ai/dsh-api-remotes/client'
+import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type {
   ClientConnectionRpc, RpcResult,
 } from '@deepseek-ai/dsh-client-connection/client'
