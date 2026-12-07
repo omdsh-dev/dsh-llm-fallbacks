@@ -21,6 +21,10 @@ overrides:
   # GHSA-37g9-w4hg-h9qr / CVE-2026-140009: dsh-api-gateway's ws 8.21.3 is
   # below the patched 8.23.0; force the patched release.
   ws: 8.23.0
+  # GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h,
+  # GHSA-333x-w4r6-6crp: ajv 8.20.0 resolves fast-uri 3.1.8, below the
+  # patched 3.1.9; force the patched release.
+  fast-uri: 3.1.9
 
 # Upstream packaging fix: the published dsh-client-ui-primitives manifest does
 # not declare @deepseek-ai/dsh-util-code-language, while its built lib/index.js
