@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.9.0-alpha.1] - 2026-12-09
+
 ## [0.8.11] - 2026-11-26
 
 ### Changed
