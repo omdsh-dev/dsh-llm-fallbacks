@@ -40,10 +40,10 @@ const ROLE_IDS = new Map([['coder', 'coder']])
 /** The named chain under test for the `coder` role. */
 const CHAIN_ID = 'daily'
 
-/** A LOCAL backend — `prepareContinuable` is what routes a start through `manager.startLocal`. */
-const LOCAL_PROVIDER = { prepareContinuable: () => undefined }
+/** A LOCAL backend — `continuable: true` is what routes a start through `manager.startLocal`. */
+const LOCAL_PROVIDER = { continuable: true }
 
-/** An EXTERNAL backend: no `prepareContinuable`, so the runtime mints its own child id. */
+/** An EXTERNAL backend: no `continuable: true`, so the runtime mints its own child id. */
 const EXTERNAL_PROVIDER = { tag: 'external' }
 
 /** A config with one declared chain and a `coder` role pointing at it. */

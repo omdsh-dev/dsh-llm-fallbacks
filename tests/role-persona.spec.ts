@@ -528,7 +528,7 @@ describe('role persona — real cordis + real dsh-system-prompt', () => {
     const children: Array<{ scopeKey: object }> = []
     ctx.provide('subagents', {
       tag: 'raw-subagents',
-      getProvider: () => ({ prepareContinuable: () => undefined }),
+      getProvider: () => ({ continuable: true }),
       startActivation: async (spec: { childId?: string; label?: string }) => {
         const id = spec.childId ?? spec.label ?? ''
         const scopeKey = {}

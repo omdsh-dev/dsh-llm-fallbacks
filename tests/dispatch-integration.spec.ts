@@ -103,7 +103,7 @@ function fakeSubagents(): FakeSubagents {
   return {
     activations,
     service: {
-      getProvider: () => ({ prepareContinuable: () => undefined }),
+      getProvider: () => ({ continuable: true }),
       startActivation: async (spec: SubagentActivationSpecView) => {
         activations.push(spec)
         return { childId: spec.childId }

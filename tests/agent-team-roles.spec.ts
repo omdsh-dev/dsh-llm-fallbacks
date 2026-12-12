@@ -29,7 +29,7 @@
  * resolved id, or a refusal with no delivery at all.
  *
  * The fake runtime mirrors the rc.1 local/external split the seam routes on:
- * `spawn` exposes `prepareContinuable` (a LOCAL backend — the caller-reserved
+ * `spawn` declares `continuable: true` (a LOCAL backend — the caller-reserved
  * `childId` IS the child's id, and the child's serial `agent/created` fires
  * INSIDE the native call); every other provider is external, so it REJECTS a
  * caller-reserved `childId` with `UNSUPPORTED_CAPABILITY` and otherwise
@@ -67,12 +67,12 @@ const LEAD_SESSION = 'lead-session'
 const SECTION_ORDERS: Record<string, number> = { DEPLOYMENT_PERSONA_PREFIX: 0 }
 
 /**
- * A LOCAL backend — `prepareContinuable` is the rc.1 gate that routes a start
+ * A LOCAL backend — `continuable: true` is the rc.1 gate that routes a start
  * through `manager.startLocal` and that makes a caller-reserved `childId` legal
  * (any other backend rejects one with `UNSUPPORTED_CAPABILITY`). This is the
  * shape a local teammate activation runs against.
  */
-const LOCAL_PROVIDER = { prepareContinuable: () => undefined }
+const LOCAL_PROVIDER = { continuable: true }
 
 /** The child id a NON-local backend reports for itself — never the id its caller reserved. */
 const EXTERNAL_CHILD_ID = 'external-child'

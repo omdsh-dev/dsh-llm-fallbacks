@@ -20,8 +20,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
+import {
+  SessionDataService,
+  type ReadonlySessionData,
+  type SessionData,
+  type SessionDataCreateOptions,
+  type SessionDataReadOptions,
+  type SessionDataWriteOptions,
+} from '@deepseek-ai/dsh-session-data'
 import { createUserMessage, type UserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
 import { apply } from '../src/index.ts'
 import { buildRoleNotice, ROLE_NOTICE_PLUGIN, ROLE_NOTICE_SOURCE_KIND } from '../src/role-notice.ts'
 import { installRoleProjection, roleProjectionUnit, ROLE_PROJECTION_STATE_VERSION } from '../src/role-projection.ts'
@@ -64,6 +72,8 @@ function fakeSession(events: readonly SessionEvent[], inheritedEventCount = 0): 
     },
     snapshotEvents: (from = 0, to = log.length) => log.slice(from as number, to as number),
     eventAt: (seq: number) => log[seq],
+    getState: (key: string) => ctx.sessionData.getState(view as never, key),
+    getStates: (keys?: readonly string[]) => ctx.sessionData.getStates(view as never, keys),
   }
   return {
     ...view,
@@ -93,9 +103,22 @@ afterEach(async () => {
   await ctx?.fiber.dispose()
 })
 
+/** The projection registry activates only beside a `sessionData` provider. */
+class TestSessionDataService extends SessionDataService {
+  protected createData(_header: SessionHeader, _options: SessionDataCreateOptions): Promise<SessionData> {
+    return Promise.reject(new Error('unused'))
+  }
+  open(_id: SessionId, _options: SessionDataWriteOptions): Promise<SessionData>
+  open(_id: SessionId, _options: SessionDataReadOptions): Promise<ReadonlySessionData>
+  open(): Promise<never> {
+    return Promise.reject(new Error('unused'))
+  }
+}
+
 /** Register the real registry and return its read face + the fold's key state. */
 function withRegistry(): { registry: RegistryReadView } {
   ctx = new Context()
+  new TestSessionDataService(ctx)
   new SessionProjectionRegistry(ctx)
   return { registry: ctx.sessionProjections as unknown as RegistryReadView }
 }
