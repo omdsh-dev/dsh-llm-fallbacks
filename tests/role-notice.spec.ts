@@ -93,7 +93,7 @@ interface FakeSubagents {
  * runtime — a CALLER-reserved `childId` IS the child's id (`manager.startLocal`),
  * while an external backend allocates its own, which this fake takes from the
  * activation LABEL so a case reads its child back off its own dispatch.
- * `providers` is what `getProvider(name)` answers: a `prepareContinuable`-carrying
+ * `providers` is what `getProvider(name)` answers: a `continuable`-declaring
  * entry for a local backend, nothing for an external one (the seam's only
  * remaining use of the lookup — the persona capability gate is gone).
  */

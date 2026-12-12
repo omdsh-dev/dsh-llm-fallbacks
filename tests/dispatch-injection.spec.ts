@@ -26,10 +26,10 @@ import { cfg } from './support/harness.ts'
 /** The named chain the `coder` role points at. */
 const CHAIN_ID = 'daily'
 
-/** A LOCAL backend — `prepareContinuable` routes the start through `manager.startLocal`. */
-const LOCAL_PROVIDER = { prepareContinuable: () => undefined }
+/** A LOCAL backend — `continuable: true` routes the start through `manager.startLocal`. */
+const LOCAL_PROVIDER = { continuable: true }
 
-/** An EXTERNAL backend: no `prepareContinuable`, so the runtime mints its own child id. */
+/** An EXTERNAL backend: no `continuable: true`, so the runtime mints its own child id. */
 const EXTERNAL_PROVIDER = { tag: 'external' }
 
 /** A rooted, walkable config. */

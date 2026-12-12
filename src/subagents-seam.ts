@@ -37,7 +37,7 @@
  * the activation — so `agent/created` fires BEFORE any `.then` on this side
  * could key a record off the resolved `SubagentActivation.childId`. The
  * wrapper therefore reserves the child id itself for a LOCAL backend (the
- * provider exposes `prepareContinuable`; a reserved id on any other backend is
+ * provider declares `continuable: true`; a reserved id on any other backend is
  * rejected with `UNSUPPORTED_CAPABILITY`) and writes the record SYNCHRONOUSLY
  * before delegating, deleting it when the native call fails. An EXTERNAL
  * backend allocates its own child id, receives the caller's OWN spec object
@@ -257,14 +257,14 @@ export interface SubagentActivationSpecView extends SubagentStartRequestView {
 
 /**
  * Structural view of ONE registered provider's consumed surface
- * (`@deepseek-ai/dsh-subagent` `SubagentProvider`): `prepareContinuable` is the
- * NATIVE local-backend gate — method presence is what routes a start through
+ * (`@deepseek-ai/dsh-subagent` `SubagentProvider`): `continuable: true` is the
+ * NATIVE local-backend gate — it is what routes a start through
  * `manager.startLocal` instead of `manager.startExternal`, and it is therefore
  * also what makes a CALLER-reserved `childId` legal (upstream rejects a reserved
  * id on any other backend with `UNSUPPORTED_CAPABILITY`).
  */
 interface SubagentProviderView {
-  readonly prepareContinuable?: unknown
+  readonly continuable?: boolean
 }
 
 /**
@@ -863,7 +863,7 @@ export function installSubagentSeam(ctx: Context, options: SubagentSeamOptions):
   const isLocalBackend = (service: SubagentsServiceView, providerName: string): boolean => {
     try {
       if (typeof service.getProvider !== 'function') return false
-      return typeof service.getProvider(providerName)?.prepareContinuable === 'function'
+      return service.getProvider(providerName)?.continuable === true
     } catch (error) {
       reportDegrade(error)
       return false

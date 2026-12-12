@@ -74,13 +74,13 @@ const ROLES: FallbacksRole[] = [
 ]
 
 /**
- * A LOCAL backend — a provider that exposes `prepareContinuable`, which is what
+ * A LOCAL backend — a provider that declares `continuable: true`, which is what
  * routes a start through `manager.startLocal` and what makes a caller-reserved
  * `childId` legal (the runtime rejects one on any other backend with
  * `UNSUPPORTED_CAPABILITY`). This is the case the seam's reservation and its
  * synchronous pre-write exist for.
  */
-const LOCAL_PROVIDER = { prepareContinuable: () => undefined }
+const LOCAL_PROVIDER = { continuable: true }
 
 /**
  * An Assignment carrying `**Execute as**: <id>` plus a body after the first
