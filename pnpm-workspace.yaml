@@ -17,7 +17,12 @@ allowBuilds:
 # vite 8.3.x. pnpm 11+ no longer reads the `pnpm` field of package.json.
 overrides:
   katex: 0.18.2
-  vite: 8.2.4
+  # GHSA-p4f5-76q4-ffq7 / CVE-2026-140097: vite 8.2.4 is below the patched
+  # 8.2.5 line; 8.2.5 was never published, so pin the next 8.2.x release.
+  vite: 8.2.6
+  # GHSA-rfgr-cjwv-66j6 / CVE-2026-137201: dsh-app-boot resolves semver 7.8.5,
+  # below the patched 7.8.6; force the patched release.
+  semver: 7.8.6
   # GHSA-37g9-w4hg-h9qr / CVE-2026-140009: dsh-api-gateway's ws 8.21.3 is
   # below the patched 8.23.0; force the patched release.
   ws: 8.23.0
