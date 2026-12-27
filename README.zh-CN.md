@@ -84,7 +84,7 @@ dsh plugin --profile dsh-tui add dsh-llm-fallbacks  # dsh-tui 终端 profile
 | 界面 | 说明 | 备注 |
 |---|---|---|
 | **Web 设置卡片** | 设置 → 插件配置 → Fallbacks | `fallbacks:` 命名空间的完整 GUI 编辑器，写入共享设置文档 |
-| **`$DSH_HOME/settings.yaml`** | dsh 设置文档中的 `fallbacks:` 分区 | 共享的事实来源——与 web 卡片写入同一文件；任何环境都可读写，脚本化配置亦可 |
+| **Profile 设置文档** | DSH 0.3 的 `$DSH_HOME/settings.yaml` 中 `fallbacks:` 分节；DSH 0.4 的 `~/.dsh/profiles/<profile>/cordis.patch.yml` 中 `llm-fallbacks` 行的 `config:` | 共享的事实来源——与 web 卡片写入同一设置；任何环境都可读写，脚本化配置亦可 |
 | **TUI `/settings`** | dsh-tui 设置界面中的 fallbacks 分区 | 需要 dsh-tui ≥ v0.8.5；简单键使用原生字段，复杂结构使用 JSON 文本字段 |
 
 （`/fallbacks` 与 `/fallbacks config` 是诊断命令——只读视图，不是编辑入口。）最小配置如下：

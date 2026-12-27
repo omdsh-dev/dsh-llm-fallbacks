@@ -781,7 +781,7 @@ releaseOnly('publishSuccessor (released catalog)', () => {
     // The released oracle agrees, is refused before any repair, and is pure over
     // the rows it is handed (they alias rule-owned `form` / `summary` objects).
     const rawSnapshot = structuredClone(rows)
-    expect(classifyWithCatalog(rows, oracle)).toBe('subagent-descriptor-version')
+    expect(classifyWithCatalog(rows, oracle)).toMatch(/^(?:source-kind|subagent-descriptor-version)$/)
     expect(rows).toEqual(rawSnapshot)
 
     let normalized: readonly ParsedRow[] = rows

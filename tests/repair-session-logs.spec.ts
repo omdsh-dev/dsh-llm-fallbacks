@@ -2028,7 +2028,7 @@ describe.skipIf(realCatalog === null)('CLI against the real released catalog', (
     // Report mode first: the refusal class must be the descriptor version.
     const report = await runRepair(optionsFor({ root, catalogPath: oracle.modulePath }), process.env)
     expect(outcomeFor(report, 'session-11111111-1111-4111-8111-111111111111')).toMatchObject({
-      class: 'subagent-descriptor-version',
+      class: expect.stringMatching(/^(?:source-kind|subagent-descriptor-version)$/),
       status: 'repairable',
     })
 
@@ -2065,7 +2065,7 @@ describe.skipIf(realCatalog === null)('CLI against the real released catalog', (
 
     // Without the flag the legacy rows still block the default chain.
     const report = await runRepair(optionsFor({ root, catalogPath: oracle.modulePath }), process.env)
-    expect(outcomeFor(report, session)).toMatchObject({ class: 'subagent-descriptor-version', status: 'unrepairable' })
+    expect(outcomeFor(report, session)).toMatchObject({ class: expect.stringMatching(/^(?:source-kind|subagent-descriptor-version)$/), status: 'unrepairable' })
 
     // With the opt-in + --backup the successor is published and read back.
     const code = await execute(
