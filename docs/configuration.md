@@ -224,7 +224,7 @@ The gateway (`/api/fallbacks/set`) and the card's pre-save validation apply the 
 
 ## Example YAML
 
-The following configuration demonstrates the named-chain shape — two chains (one with 分时 rows) and a role pointing at the first chain (on DSH 0.4 put these keys under the `llm-fallbacks` row's `config:` in the active profile's `cordis.patch.yml`; on DSH 0.3 write them into `$DSH_HOME/settings.yaml`):
+The following configuration demonstrates the named-chain shape — two chains (one with 分时 rows) and a role pointing at the first chain. On DSH 0.3 write this document into `$DSH_HOME/settings.yaml` as shown. On DSH 0.4 omit the top-level `fallbacks:` wrapper and put the keys inside it directly under the `llm-fallbacks` row's `config:` in the active profile's `cordis.patch.yml` (the example below shows the wrapper form for DSH 0.3):
 
 ```yaml
 fallbacks:

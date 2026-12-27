@@ -139,8 +139,7 @@ Then restart the dsh web session so the host half and the client half load.
    disclosure. The card is always usable and never blank just because the namespace is missing.
 3. Edit one section (e.g. change `cooldownMs` to `600000` inside Advanced options) — that section's Save/Discard pair arms (Save
    disabled = `!dirty || invalid || saving || !writable`) — and save.
-4. **Expected**: the save succeeds with no conflict banner; the active profile settings document (DSH 0.3: `$DSH_HOME/settings.yaml`; DSH 0.4:
-   `~/.dsh/profiles/<profile>/cordis.patch.yml`) gets the whole validated draft written; re-entering the page shows the saved values, and a concurrent
+4. **Expected**: the save succeeds with no conflict banner; the active profile settings document (DSH 0.3: the `fallbacks:` section in `$DSH_HOME/settings.yaml`; DSH 0.4: the `llm-fallbacks` row's `config:` in `~/.dsh/profiles/<profile>/cordis.patch.yml`) gets the whole validated draft written; re-entering the page shows the saved values, and a concurrent
    modification from another session surfaces as a truthful error banner on save — the gateway `set` has no revision
    guard, so there is no "Reload" prompt and no silent overwrite (KD-G3).
 5. **Discard**: click a section's Discard → THAT section's draft reverts to the last accepted config and its gates
@@ -184,8 +183,8 @@ Then restart the dsh web session so the host half and the client half load.
 3. **Restart `dsh web` (web profile)**: stop the old host process → start `dsh web` with the web profile
    (when `--dev` is unavailable, rebuild web artifacts and refresh the verification URL).
 4. **Record the baseline**: `ps -o pid,lstart -p <dsh-web-pid>` (or locate via `pgrep -fl "dsh web"`) —
-   **PID + start time** serve as the §4.2 "no host restart" comparison anchor; also record the current `fallbacks:` section
-   state in the active profile settings document (DSH 0.3: `$DSH_HOME/settings.yaml`; DSH 0.4: `~/.dsh/profiles/<profile>/cordis.patch.yml`) (expected: no such section, or one without content).
+   **PID + start time** serve as the §4.2 "no host restart" comparison anchor; also record the current plugin config state
+   in the active profile settings document (DSH 0.3: the `fallbacks:` section in `$DSH_HOME/settings.yaml`; DSH 0.4: the `llm-fallbacks` row's `config:` in `~/.dsh/profiles/<profile>/cordis.patch.yml`) (expected: no such section/row config, or one without content).
 
 #### 4.2 Plugin-config card read/write loop (save-takes-effect, AC-1)
 
@@ -204,7 +203,7 @@ Then restart the dsh web session so the host half and the client half load.
 5. **Save** → UI saving → ready (`save` writes the user layer via `fallbacks/set`; `set` is
    merge-semantics with no revision guard — concurrent modifications no longer show a conflict banner; errors always
    surface truthfully in a banner).
-6. **Disk evidence**: the active profile settings document (DSH 0.3: `$DSH_HOME/settings.yaml`; DSH 0.4: `~/.dsh/profiles/<profile>/cordis.patch.yml`) gains a `fallbacks:` section matching the saved values
+6. **Disk evidence**: the active profile settings document (DSH 0.3: the `fallbacks:` section in `$DSH_HOME/settings.yaml`; DSH 0.4: the `llm-fallbacks` row's `config:` in `~/.dsh/profiles/<profile>/cordis.patch.yml`) matches the saved values
    (the added chain line — no `enabled` key exists any more).
 7. **Take-effect evidence (AC-1 core)**: **without restarting the host or reloading the page** — first confirm the host PID/start
    time matches the §4.1 baseline (`ps -o pid,lstart -p <pid>`), select the configured chain's `FallbacksChain / <chain id>` row for the session, then
