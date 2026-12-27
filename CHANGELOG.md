@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+### Changed
+
+- Widen the `@deepseek-ai/dsh-*` peer range to `^0.3.0-rc.3 || ^0.4.0-rc.1` and document the DSH 0.4 profile settings path for `llm-fallbacks` configuration.
+
 ## [0.9.3] - 2026-12-22
 
 ## [0.9.2] - 2026-12-16
