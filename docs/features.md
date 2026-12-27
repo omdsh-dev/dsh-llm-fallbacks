@@ -238,7 +238,7 @@ In a dsh-tui profile the plugin has three operator surfaces, with a strict duty 
 
 **Requirements**: the `/settings` fallbacks section needs **dsh-tui ≥ v0.8.5** (commit `c51661f` or later on `main`; the settings seam shipped in v0.8.0, the groups shape + validation in v0.8.5). On an older dsh-tui the section is absent, and file editing remains the only TUI edit surface.
 
-File editing still works everywhere: the shared `$DSH_HOME/settings.yaml` (`fallbacks:` section — the same file the web card writes) for global settings, or the profile patch `~/.dsh/profiles/dsh-tui/cordis.patch.yml` (`config:` overrides on the plugin row) for dsh-tui-specific values. A patch row **replaces** the targeted row's whole `config` — restate every field you want to keep (schema defaults fill the rest).
+File editing still works everywhere: on DSH 0.3, global settings live in the `fallbacks:` section of `$DSH_HOME/settings.yaml` and dsh-tui-specific overrides in the profile patch `$DSH_HOME/profiles/dsh-tui/cordis.patch.yml` (`config:` overrides on the plugin row); on DSH 0.4, both live in the active profile's `$DSH_HOME/profiles/<profile>/cordis.patch.yml` under the `llm-fallbacks` row's `config:` (the same settings the web card writes; for a dsh-tui session `<profile>` is `dsh-tui`). A patch row **replaces** the targeted row's whole `config` — restate every field you want to keep (schema defaults fill the rest).
 
 ## Mount-only
 

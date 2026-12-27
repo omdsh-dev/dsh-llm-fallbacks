@@ -75,7 +75,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { boundContextSummary, createUserMessage, type ContextFormed, type UserMessage } from '@deepseek-ai/dsh-llm'
 import type { SubagentSeamRecord } from './subagents-seam.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'llm-fallbacks-role-notice': { kind: 'llm-fallbacks-role-notice' } & ContextFormed
   }

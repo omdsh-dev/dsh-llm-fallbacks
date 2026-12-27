@@ -422,7 +422,7 @@ describe('fallbacksConfigText — composed-config readback', () => {
   it('renders the edit hints after a blank line — /settings is the TUI edit surface, file editing still documented', () => {
     const text = fallbacksConfigText(configSummary(), 'en')
     expect(text).toContain(
-      '\n\nEdit: /settings (TUI settings screen) or ~/.dsh/profiles/<profile>/cordis.patch.yml (plugin row) / $DSH_HOME/settings.yaml (fallbacks: section)',
+      '\n\nEdit: /settings (TUI settings screen) or ~/.dsh/profiles/<profile>/cordis.patch.yml (llm-fallbacks row config, DSH 0.4) / $DSH_HOME/settings.yaml (fallbacks: section, DSH 0.3)',
     )
     expect(text).toContain('TUI edits config via /settings; file editing still works')
   })
@@ -442,7 +442,7 @@ describe('fallbacksConfigText — zh/en copy smoke', () => {
     expect(text).toContain('回主策略: cooldown-expiry')
     expect(text).toContain('单次请求行走最大切换: 8')
     expect(text).toContain('预置: bundled')
-    expect(text).toContain('编辑：/settings（TUI 设置界面）或 ~/.dsh/profiles/<profile>/cordis.patch.yml（插件行）/ $DSH_HOME/settings.yaml（fallbacks: 分节）')
+    expect(text).toContain('编辑：/settings（TUI 设置界面）或 ~/.dsh/profiles/<profile>/cordis.patch.yml（llm-fallbacks 行 config，DSH 0.4）/ $DSH_HOME/settings.yaml（fallbacks: 分节，DSH 0.3）')
     expect(text).toContain('TUI 通过 /settings 修改配置；文件编辑仍然可用')
   })
 
@@ -457,7 +457,7 @@ describe('fallbacksConfigText — zh/en copy smoke', () => {
     expect(text).toContain('Revert: cooldown-expiry')
     expect(text).toContain('Max switches per request walk: 8')
     expect(text).toContain('Presets: bundled')
-    expect(text).toContain('Edit: /settings (TUI settings screen) or ~/.dsh/profiles/<profile>/cordis.patch.yml (plugin row) / $DSH_HOME/settings.yaml (fallbacks: section)')
+    expect(text).toContain('Edit: /settings (TUI settings screen) or ~/.dsh/profiles/<profile>/cordis.patch.yml (llm-fallbacks row config, DSH 0.4) / $DSH_HOME/settings.yaml (fallbacks: section, DSH 0.3)')
     expect(text).toContain('TUI edits config via /settings; file editing still works')
   })
 
